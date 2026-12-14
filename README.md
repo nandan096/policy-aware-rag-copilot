@@ -87,6 +87,10 @@ sql/
 static/
   index.html          Web console
   styles.css          Console styles
+tests/
+  conftest.py         Offline environment setup for pytest
+  test_api.py         FastAPI endpoint, LLM fallback, and rate-limit
+  test_decision_engine.py Deterministic rule boundary, clarification, and conflict tests
 requirements.txt
 ```
 
@@ -244,3 +248,4 @@ The response includes the status and authoritative `decision_code`, explanation,
 - Policy data lives in `data/sops/policies.json`; add new policy versions rather than overwriting historical versions.
 - Run `sql/schema.sql` before first-time ingestion; `python -m app.ingest` uses Gemini to generate 768-dimensional embeddings for newly inserted clauses.
 - The benchmark evaluates retrieval and deterministic decisions against the 60-case dataset. It uses the database and embedding provider but does not exercise the LLM explanation path.
+- Run `python -m pytest -v` to execute the offline unit and API test suite without database or LLM credentials.

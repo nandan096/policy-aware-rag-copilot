@@ -48,10 +48,27 @@ def _check_clause_conditions(conditions: dict[str, Any], facts: dict[str, Any]) 
 
 
 def _derive_required_fields(clause: dict[str, Any]) -> list[str]:
-    """Combines explicit rule required_fields with fields implied by clause conditions."""
-    rule_fields = list((clause.get("decision_rule") or {}).get("required_fields", []))
+    """Combines explicit clause required_fields with fields implied by conditions and decision_rule."""
+    top_fields = list(clause.get("required_fields") or [])
+    decision_rule = clause.get("decision_rule") or {}
+    rule_fields = list(decision_rule.get("required_fields") or [])
     cond_fields = [_condition_fact_key(k) for k in (clause.get("conditions") or {}).keys()]
-    return list(dict.fromkeys(rule_fields + cond_fields))
+
+    inferred_action_fields: list[str] = []
+    if "max_attempts" in decision_rule:
+        inferred_action_fields.append("attempts_completed")
+    if "max_cash_inr" in decision_rule:
+        inferred_action_fields.append("parcel_value")
+    if "max_distance_km" in decision_rule:
+        inferred_action_fields.append("distance_km")
+    if "require_otp" in decision_rule:
+        inferred_action_fields.append("otp_verified")
+    if "action_if_broken" in decision_rule:
+        inferred_action_fields.append("seal_intact")
+    if "action_before_otp" in decision_rule:
+        inferred_action_fields.append("otp_shared")
+
+    return list(dict.fromkeys(top_fields + rule_fields + cond_fields + inferred_action_fields))
 
 
 def _execute_decision_rule(decision_rule: dict[str, Any], facts: dict[str, Any]) -> str:
